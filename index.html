@@ -1,0 +1,938 @@
+
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小小比較重量師</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Arial", "Microsoft JhengHei", sans-serif;
+    background: #f0f5ee;
+    color: #40534b;
+}
+
+header {
+    background: #fff7d9;
+    padding: 12px;
+    text-align: center;
+    border-bottom: 2px solid #eadca8;
+}
+
+h1 {
+    margin: 5px;
+    font-size: 26px;
+}
+
+#progress {
+    font-size: 17px;
+    font-weight: bold;
+    margin-top: 6px;
+}
+
+.main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    padding: 15px;
+}
+
+.panel {
+    background: white;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 3px 10px #00000010;
+}
+
+.panel-title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.items {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.item-card {
+    background: #f8fbf8;
+    border: 3px solid #dce9df;
+    border-radius: 14px;
+    min-height: 140px;
+    padding: 12px;
+    text-align: center;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.item-card.used {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.item-card.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.item-emoji {
+    font-size: 48px;
+    margin: 10px 0;
+}
+
+.item-name {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.hint {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 15px;
+    min-height: 25px;
+    color: #64756b;
+}
+
+.scale-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.scale-title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.scale {
+    width: min(100%, 350px);
+    background: #e8edef;
+    border: 2px solid #aab8bd;
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 4px 8px #00000015;
+}
+
+.scale-top {
+    height: 115px;
+    background: linear-gradient(135deg, #596368, #20282c);
+    border: 5px solid #9aa5a8;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    margin-bottom: 12px;
+}
+
+.scale-display {
+    background: #d8f0d9;
+    border: 6px solid #627d72;
+    border-radius: 9px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 10px 18px;
+    font-size: 30px;
+    font-weight: bold;
+    color: #243e32;
+    box-shadow: inset 0 0 5px #00000030;
+}
+
+.scale-unit {
+    text-align: right;
+    margin-top: 5px;
+    font-weight: bold;
+}
+
+.scale-label {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 10px;
+    color: #607078;
+}
+
+.scale-status {
+    text-align: center;
+    margin-top: 12px;
+    font-weight: bold;
+    min-height: 25px;
+}
+
+.record-panel {
+    margin: 0 15px 15px;
+    background: white;
+    border-radius: 18px;
+    padding: 18px;
+}
+
+.record-title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.records {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.record {
+    background: #f7faf7;
+    border: 2px solid #d5e3d8;
+    border-radius: 13px;
+    padding: 14px;
+    text-align: center;
+}
+
+.record-heading {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.record-emoji {
+    font-size: 34px;
+}
+
+.record-name {
+    font-size: 17px;
+    font-weight: bold;
+    margin: 5px;
+}
+
+.weight-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.weight-input {
+    width: 90px;
+    height: 48px;
+    border: 2px solid #b5cdbb;
+    border-radius: 9px;
+    background: #edf3ed;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    color: #40534b;
+}
+
+.weight-input:focus {
+    outline: 3px solid #f0d77b;
+    background: white;
+}
+
+.weight-input:disabled {
+    opacity: 1;
+    color: #40534b;
+}
+
+.unit {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.record-status {
+    margin-top: 8px;
+    color: #43805d;
+    font-size: 14px;
+    min-height: 20px;
+}
+
+.compare-panel {
+    display: none;
+    margin: 15px;
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+    text-align: center;
+}
+
+.compare-question {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 18px;
+}
+
+.answer-options {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.answer-button {
+    border: 3px solid #cbded0;
+    background: #f5faf5;
+    border-radius: 15px;
+    padding: 15px 25px;
+    min-width: 135px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #40534b;
+    cursor: pointer;
+}
+
+.answer-button:active {
+    transform: scale(0.97);
+}
+
+.answer-button:disabled {
+    cursor: default;
+}
+
+.feedback {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 18px;
+    min-height: 30px;
+}
+
+.next-button {
+    display: none;
+    margin: 18px auto 0;
+    padding: 13px 30px;
+    border: none;
+    border-radius: 12px;
+    background: #75a989;
+    color: white;
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.restart-button {
+    margin: 20px auto;
+    display: block;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 12px;
+    background: #e6b95e;
+    color: #493d25;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.drag-ghost {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    font-size: 65px;
+    transform: translate(-50%, -50%);
+    display: none;
+}
+
+#dropMessage {
+    text-align: center;
+    font-size: 14px;
+    color: #738078;
+    margin-top: 8px;
+}
+
+@media (max-width: 650px) {
+    .main {
+        grid-template-columns: 1fr;
+    }
+
+    .scale-area {
+        padding: 10px;
+    }
+
+    .item-card {
+        min-height: 120px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .compare-question {
+        font-size: 21px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚖️ 小小比較重量師</h1>
+    <div id="progress">第 1 / 10 組</div>
+</header>
+
+<div class="main">
+
+    <section class="panel">
+        <div class="panel-title">📦 今天要量度的物件</div>
+
+        <div class="items" id="itemsArea">
+            <div class="item-card" data-item-index="0">
+                <div class="item-emoji" id="itemEmoji0"></div>
+                <div class="item-name" id="itemName0"></div>
+            </div>
+
+            <div class="item-card" data-item-index="1">
+                <div class="item-emoji" id="itemEmoji1"></div>
+                <div class="item-name" id="itemName1"></div>
+            </div>
+        </div>
+
+        <div class="hint" id="hint">
+            請把第一件物件拖到電子磅上。
+        </div>
+    </section>
+
+    <section class="scale-area">
+        <div class="scale-title">⚖️ 電子磅</div>
+
+        <div class="scale" id="scale">
+            <div class="scale-top" id="scaleObject">📦</div>
+
+            <div class="scale-display">
+                <span id="scaleWeight">---</span>
+            </div>
+
+            <div class="scale-unit">g</div>
+            <div class="scale-label">DIGITAL SCALE</div>
+        </div>
+
+        <div class="scale-status" id="scaleStatus">
+            請放上第一件物件
+        </div>
+        <div id="dropMessage">把物件拖到電子磅上</div>
+    </section>
+
+</div>
+
+<section class="record-panel">
+    <div class="record-title">📝 請輸入物件的重量</div>
+
+    <div class="records">
+
+        <div class="record">
+            <div class="record-heading">第一件物件</div>
+            <div class="record-emoji" id="recordEmoji0">📦</div>
+            <div class="record-name" id="recordName0">---</div>
+
+            <div class="weight-row">
+                <input
+                    class="weight-input"
+                    id="weightInput0"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="重量"
+                    disabled
+                >
+                <span class="unit">g</span>
+            </div>
+
+            <div class="record-status" id="recordStatus0">
+                等待量度
+            </div>
+        </div>
+
+        <div class="record">
+            <div class="record-heading">第二件物件</div>
+            <div class="record-emoji" id="recordEmoji1">📦</div>
+            <div class="record-name" id="recordName1">---</div>
+
+            <div class="weight-row">
+                <input
+                    class="weight-input"
+                    id="weightInput1"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="重量"
+                    disabled
+                >
+                <span class="unit">g</span>
+            </div>
+
+            <div class="record-status" id="recordStatus1">
+                等待量度
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="compare-panel" id="comparePanel">
+    <div class="compare-question" id="compareQuestion">
+        哪一樣物件比較重？
+    </div>
+
+    <div class="answer-options" id="answerOptions"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="next-button" id="nextButton" onclick="nextQuestion()">
+        下一組 ➜
+    </button>
+</section>
+
+<div id="completion" style="display:none; text-align:center; padding:25px;">
+    <h2>🎉 恭喜完成所有題目！</h2>
+    <p style="font-size:20px;">你已經成為比較重量小專家！</p>
+    <button class="restart-button" onclick="restartGame()">重新開始</button>
+</div>
+
+<button class="restart-button" id="restartButton" onclick="restartGame()">
+    🔄 重新開始
+</button>
+
+<div class="drag-ghost" id="dragGhost"></div>
+
+<script>
+const questions = [
+    {
+        items: [
+            { name: "扇貝", emoji: "🐚", weight: 50 },
+            { name: "螃蟹", emoji: "🦀", weight: 90 }
+        ],
+        type: "heavy"
+    },
+    {
+        items: [
+            { name: "鉛筆", emoji: "✏️", weight: 5 },
+            { name: "橡皮擦", emoji: "🧽", weight: 10 }
+        ],
+        type: "heavy"
+    },
+    {
+        items: [
+            { name: "小蘋果", emoji: "🍎", weight: 150 },
+            { name: "小橙", emoji: "🍊", weight: 120 }
+        ],
+        type: "heavy"
+    },
+    {
+        items: [
+            { name: "香蕉", emoji: "🍌", weight: 80 },
+            { name: "士多啤梨", emoji: "🍓", weight: 20 }
+        ],
+        type: "heavy"
+    },
+    {
+        items: [
+            { name: "膠尺", emoji: "📏", weight: 20 },
+            { name: "剪刀", emoji: "✂️", weight: 50 }
+        ],
+        type: "heavy"
+    },
+    {
+        items: [
+            { name: "檸檬", emoji: "🍋", weight: 60 },
+            { name: "奇異果", emoji: "🥝", weight: 70 }
+        ],
+        type: "light"
+    },
+    {
+        items: [
+            { name: "白膠漿", emoji: "🧴", weight: 50 },
+            { name: "記事簿", emoji: "📓", weight: 100 }
+        ],
+        type: "light"
+    },
+    {
+        items: [
+            { name: "葡萄", emoji: "🍇", weight: 100 },
+            { name: "桃", emoji: "🍑", weight: 150 }
+        ],
+        type: "light"
+    },
+    {
+        items: [
+            { name: "乒乓球", emoji: "🏓", weight: 3 },
+            { name: "網球", emoji: "🎾", weight: 58 }
+        ],
+        type: "light"
+    },
+    {
+        items: [
+            { name: "小水樽", emoji: "🧴", weight: 200 },
+            { name: "橙", emoji: "🍊", weight: 130 }
+        ],
+        type: "light"
+    }
+];
+
+let currentQuestion = 0;
+let currentItem = null;
+let enteredWeights = [null, null];
+let measured = [false, false];
+let answered = false;
+
+const weightInput0 = document.getElementById("weightInput0");
+const weightInput1 = document.getElementById("weightInput1");
+const dragGhost = document.getElementById("dragGhost");
+
+function getCurrentQuestion() {
+    return questions[currentQuestion];
+}
+
+function hasValidInput(index) {
+    const input = index === 0 ? weightInput0 : weightInput1;
+    return input.value.trim() !== "" &&
+        Number.isFinite(Number(input.value)) &&
+        Number(input.value) >= 0;
+}
+
+function loadQuestion() {
+    const q = getCurrentQuestion();
+
+    currentItem = null;
+    enteredWeights = [null, null];
+    measured = [false, false];
+    answered = false;
+
+    document.getElementById("progress").textContent =
+        `第 ${currentQuestion + 1} / 10 組`;
+
+    document.getElementById("comparePanel").style.display = "none";
+    document.getElementById("completion").style.display = "none";
+    document.getElementById("restartButton").style.display = "block";
+
+    document.getElementById("hint").textContent =
+        "請把第一件物件拖到電子磅上。";
+
+    document.getElementById("scaleObject").textContent = "📦";
+    document.getElementById("scaleWeight").textContent = "---";
+    document.getElementById("scaleStatus").textContent =
+        "請放上第一件物件";
+
+    document.getElementById("recordStatus0").textContent = "等待量度";
+    document.getElementById("recordStatus1").textContent = "等待量度";
+
+    [weightInput0, weightInput1].forEach(input => {
+        input.value = "";
+        input.disabled = true;
+    });
+
+    q.items.forEach((item, index) => {
+        document.getElementById("itemEmoji" + index).textContent = item.emoji;
+        document.getElementById("itemName" + index).textContent = item.name;
+
+        document.getElementById("recordEmoji" + index).textContent = item.emoji;
+        document.getElementById("recordName" + index).textContent = item.name;
+    });
+
+    document.querySelectorAll(".item-card").forEach(card => {
+        card.classList.remove("used", "locked");
+    });
+
+    document.getElementById("dropMessage").textContent =
+        "把物件拖到電子磅上";
+}
+
+function measureItem(index) {
+    const q = getCurrentQuestion();
+
+    if (index === 0) {
+        if (currentItem !== null || measured[0]) return;
+
+        currentItem = 0;
+        measured[0] = true;
+
+        document.getElementById("scaleObject").textContent =
+            q.items[0].emoji;
+
+        document.getElementById("scaleWeight").textContent =
+            q.items[0].weight;
+
+        document.getElementById("scaleStatus").textContent =
+            "第一件物件已完成量度！";
+
+        document.getElementById("hint").textContent =
+            "請把磅上的重量輸入第一件物件的欄位。";
+
+        document.getElementById("recordStatus0").textContent =
+            "請輸入重量";
+
+        weightInput0.disabled = false;
+        weightInput0.focus();
+
+        document.querySelector('[data-item-index="0"]')
+            .classList.add("used");
+
+    } else {
+        if (!measured[0] || !hasValidInput(0) || measured[1]) return;
+
+        // 儲存第一件物件輸入的重量
+        enteredWeights[0] = Number(weightInput0.value);
+
+        weightInput0.disabled = true;
+
+        document.getElementById("recordStatus0").textContent =
+            "✓ 已記錄重量";
+
+        // 自動移走第一件物件
+        currentItem = null;
+        document.getElementById("scaleObject").textContent = "📦";
+        document.getElementById("scaleWeight").textContent = "---";
+
+        // 第二件物件自動放上電子磅
+        currentItem = 1;
+        measured[1] = true;
+
+        document.getElementById("scaleObject").textContent =
+            q.items[1].emoji;
+
+        document.getElementById("scaleWeight").textContent =
+            q.items[1].weight;
+
+        document.getElementById("scaleStatus").textContent =
+            "第二件物件已完成量度！";
+
+        document.getElementById("hint").textContent =
+            "請輸入第二件物件的完整重量。";
+
+        document.getElementById("recordStatus1").textContent =
+            "請輸入重量";
+
+        weightInput1.disabled = false;
+        weightInput1.focus();
+
+        document.querySelector('[data-item-index="1"]')
+            .classList.add("used");
+    }
+}
+
+// 拖動物件
+let draggingIndex = null;
+
+document.querySelectorAll(".item-card").forEach(card => {
+
+    card.addEventListener("pointerdown", function(event) {
+        const index = Number(card.dataset.itemIndex);
+
+        if (answered) return;
+        if (measured[index]) return;
+
+        if (index === 0 && currentItem !== null) return;
+
+        if (index === 1) {
+            if (!measured[0] || !hasValidInput(0)) {
+                document.getElementById("hint").textContent =
+                    "請先輸入第一件物件的重量！";
+                return;
+            }
+
+            if (measured[1]) return;
+        }
+
+        event.preventDefault();
+
+        draggingIndex = index;
+
+        dragGhost.textContent = getCurrentQuestion().items[index].emoji;
+        dragGhost.style.display = "block";
+        moveGhost(event.clientX, event.clientY);
+
+        card.setPointerCapture(event.pointerId);
+    });
+
+    card.addEventListener("pointermove", function(event) {
+        if (draggingIndex === null) return;
+        moveGhost(event.clientX, event.clientY);
+    });
+
+    card.addEventListener("pointerup", function(event) {
+        if (draggingIndex === null) return;
+
+        const scaleRect = document.getElementById("scale")
+            .getBoundingClientRect();
+
+        const insideScale =
+            event.clientX >= scaleRect.left &&
+            event.clientX <= scaleRect.right &&
+            event.clientY >= scaleRect.top &&
+            event.clientY <= scaleRect.bottom;
+
+        if (insideScale) {
+            measureItem(draggingIndex);
+        }
+
+        draggingIndex = null;
+        dragGhost.style.display = "none";
+    });
+
+    card.addEventListener("pointercancel", function() {
+        draggingIndex = null;
+        dragGhost.style.display = "none";
+    });
+});
+
+function moveGhost(x, y) {
+    dragGhost.style.left = x + "px";
+    dragGhost.style.top = y + "px";
+}
+
+// 第一件物件：輸入完整重量後，允許拖動第二件物件
+weightInput0.addEventListener("input", function() {
+    if (hasValidInput(0)) {
+        document.getElementById("hint").textContent =
+            "重量已輸入，請把第二件物件拖到電子磅上。";
+    }
+});
+
+weightInput0.addEventListener("keydown", function(event) {
+    if (event.key === "Enter" && hasValidInput(0)) {
+        weightInput0.blur();
+    }
+});
+
+// 第二件物件：完成輸入後才記錄，不會在輸入第一個數字時鎖定
+function finishSecondWeight() {
+    if (!measured[1] || answered) return;
+    if (!hasValidInput(1)) return;
+
+    enteredWeights[1] = Number(weightInput1.value);
+    weightInput1.disabled = true;
+
+    document.getElementById("recordStatus1").textContent =
+        "✓ 已記錄重量";
+
+    document.getElementById("hint").textContent =
+        "兩件物件的重量已記錄，請回答比較題目。";
+
+    showCompareQuestion();
+}
+
+// change 事件：學生完成輸入並離開欄位後才記錄
+weightInput1.addEventListener("change", finishSecondWeight);
+
+// Enter 鍵：亦可完成輸入
+weightInput1.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        finishSecondWeight();
+    }
+});
+
+function showCompareQuestion() {
+    const q = getCurrentQuestion();
+
+    const questionText = q.type === "heavy"
+        ? "哪一樣物件比較重？"
+        : "哪一樣物件比較輕？";
+
+    document.getElementById("compareQuestion").textContent =
+        questionText;
+
+    const options = document.getElementById("answerOptions");
+    options.innerHTML = "";
+
+    q.items.forEach((item, index) => {
+        const button = document.createElement("button");
+        button.className = "answer-button";
+        button.textContent = item.emoji + " " + item.name;
+        button.onclick = () => checkAnswer(index);
+        options.appendChild(button);
+    });
+
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("nextButton").style.display = "none";
+    document.getElementById("comparePanel").style.display = "block";
+
+    document.getElementById("comparePanel").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+function checkAnswer(selectedIndex) {
+    if (answered) return;
+
+    const q = getCurrentQuestion();
+
+    // 根據學生輸入的重量比較
+    const w0 = enteredWeights[0];
+    const w1 = enteredWeights[1];
+
+    let correctIndex;
+
+    if (q.type === "heavy") {
+        correctIndex = w0 > w1 ? 0 : 1;
+    } else {
+        correctIndex = w0 < w1 ? 0 : 1;
+    }
+
+    const feedback = document.getElementById("feedback");
+    const buttons = document.querySelectorAll(".answer-button");
+
+    if (selectedIndex === correctIndex) {
+        feedback.textContent = "🎉 答對了！做得好！";
+        feedback.style.color = "#39845a";
+        answered = true;
+
+        buttons.forEach(button => button.disabled = true);
+
+        document.getElementById("nextButton").style.display = "block";
+    } else {
+        feedback.textContent = "再想一想！比較兩件物件的重量。";
+        feedback.style.color = "#c47b36";
+    }
+}
+
+function nextQuestion() {
+    currentQuestion++;
+
+    if (currentQuestion >= questions.length) {
+        document.querySelector(".main").style.display = "none";
+        document.querySelector(".record-panel").style.display = "none";
+        document.getElementById("comparePanel").style.display = "none";
+        document.getElementById("restartButton").style.display = "none";
+        document.getElementById("completion").style.display = "block";
+        document.getElementById("progress").textContent =
+            "10 組題目已完成";
+        return;
+    }
+
+    loadQuestion();
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+function restartGame() {
+    currentQuestion = 0;
+
+    document.querySelector(".main").style.display = "grid";
+    document.querySelector(".record-panel").style.display = "block";
+
+    loadQuestion();
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
